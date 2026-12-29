@@ -100,6 +100,10 @@ First practice run, with `qwen3:8b` on a Kaggle GPU: **14 of 20 right (70%)**. T
 - **Questions that need SQL (4 wrong):** the model never ran a query. The query tool now lists every
   table, whole years work without SQL, and an answer such as "let me check that" is sent back once.
 
+After those fixes, a second practice run got **19 of 20 right (95%)**. The one mistake was new: the bot
+mixed up December 2017 with the whole of 2017, so the tools now say which of the two they covered.
+Practice scores look better than the real ones, because the fixes were based on the same questions.
+
 `benchmark/kaggle_benchmark.ipynb` runs the benchmark on Kaggle's free GPU.
 
 Scoring looks for the expected numbers and names in each answer. The full answers are saved in

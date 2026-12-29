@@ -11,7 +11,8 @@ mcp = MCPServer("analytics", log_level="WARNING")
 @mcp.tool(annotations=READ)
 @friendly
 def sales_summary(period: str = "last_month") -> dict[str, Any]:
-    """Total revenue, order count and average order. period: last_month, a month (2018-07) or a year (2017)."""
+    """Total revenue, order count and average order. period: last_month, or a month as YYYY-MM
+    (August 2017 is 2017-08). Use a year alone (2017) only for a question about the whole year."""
     return analysis.summary(period)
 
 
@@ -19,7 +20,8 @@ def sales_summary(period: str = "last_month") -> dict[str, Any]:
 @friendly
 def sales_breakdown(dimension: str, period: str = "last_month", limit: int = 10) -> dict[str, Any]:
     """Revenue, orders and share of each category, customer_state or seller_state (the dimension),
-    highest revenue first. period: last_month, a month (2018-07) or a year (2017)."""
+    highest revenue first. period: last_month, or a month as YYYY-MM
+    (August 2017 is 2017-08). Use a year alone (2017) only for a question about the whole year."""
     return analysis.breakdown(period, dimension, limit)
 
 

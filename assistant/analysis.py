@@ -62,7 +62,7 @@ def summary(period):
     period = parse_period(period, allow_year=True)
     orders = engine.summarize(list(totals(load(period), "order_id").values()))
     return with_note({
-        "period": period, "orders": orders["count"], "revenue": round(orders["total"]),
+        "period": period, "covers": "the whole year" if len(period) == 4 else "one month", "orders": orders["count"], "revenue": round(orders["total"]),
         "average_order": round(orders["mean"], 2), "median_order": round(orders["median"], 2),
         "largest_order": round(orders["max"], 2)})
 
@@ -77,7 +77,7 @@ def breakdown(period, dimension, limit=10):
     for sale in sales:
         orders.setdefault(sale[dimension], set()).add(sale["order_id"])
     return with_note({
-        "period": period, "dimension": dimension, "groups_in_total": len(groups), "rows": [
+        "period": period, "covers": "the whole year" if len(period) == 4 else "one month", "dimension": dimension, "groups_in_total": len(groups), "rows": [
             {"name": k, "revenue": round(v), "orders": len(orders[k]), "share_percent": round(v / whole * 100, 1)}
             for k, v in list(groups.items())[:max(1, min(limit, 100))]]})
 

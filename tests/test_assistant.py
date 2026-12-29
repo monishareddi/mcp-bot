@@ -125,6 +125,7 @@ def test_whole_year_and_orders_per_group():
     count, total = db.query("SELECT COUNT(DISTINCT order_id), SUM(revenue) FROM sales")[1][0]
     year = analysis.summary("2018")
     assert (year["orders"], year["revenue"]) == (count, round(total)) and "not a full year" in year["note"]
+    assert (year["covers"], analysis.summary("2018-07")["covers"]) == ("the whole year", "one month")
     rows = analysis.breakdown("2018-07", "customer_state")["rows"]
     for row in rows:
         assert row["orders"] == db.query("SELECT COUNT(DISTINCT order_id) FROM sales WHERE month = '2018-07' "
