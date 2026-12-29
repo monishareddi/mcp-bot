@@ -4,5 +4,6 @@
   "sheets":    {"module": "assistant.servers.sheets", "env": ["GOOGLE_SHEET_ID", "GOOGLE_SERVICE_ACCOUNT_FILE"]},
   "slack":     {"module": "assistant.servers.slack", "env": ["SLACK_BOT_TOKEN"]},
   "analytics": {"module": "assistant.servers.analytics", "env": ["DATABASE_URL"]},
+  "predictions": {"module": "assistant.servers.predictions"},
   "reports":   {"module": "assistant.servers.reports", "env": ["DATABASE_URL"]}
 }

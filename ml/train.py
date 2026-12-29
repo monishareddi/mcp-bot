@@ -113,6 +113,7 @@ def main(db_file=DB_FILE):
     text = json.dumps(results, indent=2)
     (ROOT / "results" / "model.json").write_text(text, encoding="utf-8")
     print(text)
+    print("Models saved. Now run: python -m ml.score")
 
 
 if __name__ == "__main__":

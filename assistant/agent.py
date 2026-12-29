@@ -4,7 +4,8 @@ import json
 from datetime import date
 
 MAX_ROUNDS = 12
-PROMPT = """You are a sales assistant. Today is {today}. Money is in Indian rupees.
+PROMPT = """You are a sales and delivery assistant. Today is {today}. Sales figures are in Indian rupees.
+The predictions tools use separate data: real orders from Brazil, placed in July and August 2018.
 Use the tools to get facts. Never guess a number.
 For a sales report: call analytics__sales_summary, analytics__compare_with_previous_month and
 analytics__find_unusual_days, then call reports__create_sales_report with 3 to 5 insights.

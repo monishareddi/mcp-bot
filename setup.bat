@@ -6,6 +6,6 @@ py -3 -m venv .venv || goto :error
 pause
 exit /b
 :error
-echo Setup failed. Check that Python 3.10 or newer is installed from python.org.
+echo Setup failed. Check that Python 3.11 or newer is installed from python.org.
 pause
 exit /b 1
