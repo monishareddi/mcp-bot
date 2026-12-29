@@ -1,0 +1,132 @@
+{
+ "model": "Ollama, qwen3:8b",
+ "set": "final",
+ "right": 9,
+ "asked": 10,
+ "score_percent": 90,
+ "likely_range_percent": [
+  60,
+  98
+ ],
+ "average_seconds": 2,
+ "by_type": {
+  "summary": "2 of 2",
+  "breakdown": "2 of 2",
+  "compare": "2 of 2",
+  "sql": "2 of 2",
+  "delivery": "1 of 2"
+ },
+ "answers": [
+  {
+   "id": 21,
+   "type": "summary",
+   "question": "What was the revenue in February 2018?",
+   "right": true,
+   "answer": "The revenue in February 2018 was R$837,895.",
+   "tools": [
+    "analytics__sales_summary: done"
+   ],
+   "seconds": 2
+  },
+  {
+   "id": 22,
+   "type": "summary",
+   "question": "How many orders were there in October 2017?",
+   "right": true,
+   "answer": "There were 4,547 orders in October 2017.",
+   "tools": [
+    "analytics__sales_summary: done"
+   ],
+   "seconds": 2
+  },
+  {
+   "id": 23,
+   "type": "breakdown",
+   "question": "Which seller state had the highest revenue in June 2018?",
+   "right": true,
+   "answer": "The seller state with the highest revenue in June 2018 was SP (São Paulo), with a revenue of R$537,199.",
+   "tools": [
+    "analytics__sales_breakdown: done"
+   ],
+   "seconds": 2
+  },
+  {
+   "id": 24,
+   "type": "breakdown",
+   "question": "How much revenue did the watches_gifts category make in May 2018?",
+   "right": true,
+   "answer": "The watches_gifts category made R$123,873 in revenue in May 2018.",
+   "tools": [
+    "analytics__sales_breakdown: done"
+   ],
+   "seconds": 2
+  },
+  {
+   "id": 25,
+   "type": "compare",
+   "question": "Which product category's revenue rose the most from April 2018 to May 2018?",
+   "right": true,
+   "answer": "The product category whose revenue rose the most from April 2018 to May 2018 is **watches_gifts**, with an increase of R$31,214.",
+   "tools": [
+    "analytics__compare_months: done"
+   ],
+   "seconds": 3
+  },
+  {
+   "id": 26,
+   "type": "compare",
+   "question": "By what percent did revenue change from January 2018 to February 2018?",
+   "right": true,
+   "answer": "The total revenue fell by 11.4% from January 2018 to February 2018.",
+   "tools": [
+    "analytics__compare_months: done"
+   ],
+   "seconds": 3
+  },
+  {
+   "id": 27,
+   "type": "sql",
+   "question": "What is the average review score across all reviews?",
+   "right": true,
+   "answer": "The average review score across all reviews is approximately 4.09.",
+   "tools": [
+    "database__run_query: done"
+   ],
+   "seconds": 1
+  },
+  {
+   "id": 28,
+   "type": "sql",
+   "question": "Which payment type is used most often?",
+   "right": true,
+   "answer": "The most commonly used payment type is **credit_card**, accounting for 76,795 transactions.",
+   "tools": [
+    "analytics__sales_breakdown: failed",
+    "database__run_query: done"
+   ],
+   "seconds": 3
+  },
+  {
+   "id": 29,
+   "type": "delivery",
+   "question": "Is order 0025c5d1a8ca53a240ec2634bb4492ea expected to take more or less than 30 days, and how many days exactly?",
+   "right": false,
+   "answer": "The order is expected to take 17.4 days, with a likely range of 8.8 to 30.4 days. It actually took 23.1 days, which is within the likely range and not late.",
+   "tools": [
+    "predictions__predict_delivery: done"
+   ],
+   "seconds": 3
+  },
+  {
+   "id": 30,
+   "type": "delivery",
+   "question": "Give me the id of the order most at risk of being late in July 2018.",
+   "right": true,
+   "answer": "The order most at risk of being late in July 2018 is **278e7730f7062014d198fbf20451b935**. However, it was not late, as indicated by the data.",
+   "tools": [
+    "predictions__find_risky_orders: done"
+   ],
+   "seconds": 3
+  }
+ ]
+}

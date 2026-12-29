@@ -1,0 +1,239 @@
+{
+ "model": "Ollama, qwen3:8b",
+ "set": "practice",
+ "right": 20,
+ "asked": 20,
+ "score_percent": 100,
+ "likely_range_percent": [
+  84,
+  100
+ ],
+ "average_seconds": 2,
+ "by_type": {
+  "summary": "4 of 4",
+  "breakdown": "4 of 4",
+  "compare": "3 of 3",
+  "unusual days": "1 of 1",
+  "sql": "4 of 4",
+  "delivery": "2 of 2",
+  "no answer": "2 of 2"
+ },
+ "answers": [
+  {
+   "id": 1,
+   "type": "summary",
+   "question": "What was the revenue in July 2018?",
+   "right": true,
+   "answer": "The revenue in July 2018 was R$878,044.",
+   "tools": [
+    "analytics__sales_summary: done"
+   ],
+   "seconds": 2
+  },
+  {
+   "id": 2,
+   "type": "summary",
+   "question": "How many orders were there in May 2018?",
+   "right": true,
+   "answer": "There were 6,833 orders in May 2018.",
+   "tools": [
+    "analytics__sales_summary: done"
+   ],
+   "seconds": 2
+  },
+  {
+   "id": 3,
+   "type": "summary",
+   "question": "What was the average order value in March 2018?",
+   "right": true,
+   "answer": "The average order value in March 2018 was R$136.87.",
+   "tools": [
+    "analytics__sales_summary: done"
+   ],
+   "seconds": 2
+  },
+  {
+   "id": 4,
+   "type": "summary",
+   "question": "How much did we sell last month?",
+   "right": true,
+   "answer": "Last month (July 2018), we sold R$878,044 in revenue, with 6,233 orders. The average order value was R$140.87.",
+   "tools": [
+    "analytics__sales_summary: done"
+   ],
+   "seconds": 2
+  },
+  {
+   "id": 5,
+   "type": "breakdown",
+   "question": "Which product category had the highest revenue in July 2018?",
+   "right": true,
+   "answer": "The product category with the highest revenue in July 2018 was **health_beauty**, with a revenue of R$105,518.",
+   "tools": [
+    "analytics__sales_breakdown: done"
+   ],
+   "seconds": 2
+  },
+  {
+   "id": 6,
+   "type": "breakdown",
+   "question": "Which customer state brought in the most revenue in April 2018?",
+   "right": true,
+   "answer": "The customer state that brought in the most revenue in April 2018 was **SP (São Paulo)** with a revenue of R$396,602.",
+   "tools": [
+    "analytics__sales_breakdown: done"
+   ],
+   "seconds": 3
+  },
+  {
+   "id": 7,
+   "type": "breakdown",
+   "question": "What were the top 3 product categories by revenue in December 2017?",
+   "right": true,
+   "answer": "The top 3 product categories by revenue in December 2017 were:\n\n1. **Watches & Gifts** with R$71,612 in revenue.\n2. **Health & Beauty** with R$61,265 in revenue.\n3. **Sports & Leisure** with R$59,548 in revenue.",
+   "tools": [
+    "analytics__sales_breakdown: done"
+   ],
+   "seconds": 4
+  },
+  {
+   "id": 8,
+   "type": "breakdown",
+   "question": "What percent of July 2018 revenue came from customers in Sao Paulo (SP)?",
+   "right": true,
+   "answer": "In July 2018, customers in Sao Paulo (SP) contributed 37.0% of the total revenue.",
+   "tools": [
+    "analytics__sales_breakdown: done"
+   ],
+   "seconds": 2
+  },
+  {
+   "id": 9,
+   "type": "compare",
+   "question": "By what percent did revenue change from June 2018 to July 2018?",
+   "right": true,
+   "answer": "The total revenue rose by 1.7% from June 2018 to July 2018.",
+   "tools": [
+    "analytics__compare_months: done"
+   ],
+   "seconds": 3
+  },
+  {
+   "id": 10,
+   "type": "compare",
+   "question": "Which product category's revenue fell the most from June 2018 to July 2018?",
+   "right": true,
+   "answer": "The product category whose revenue fell the most from June 2018 to July 2018 is **bed_bath_table**, with a decrease of R$16,641.",
+   "tools": [
+    "analytics__compare_months: done"
+   ],
+   "seconds": 3
+  },
+  {
+   "id": 11,
+   "type": "compare",
+   "question": "Did revenue rise or fall from November 2017 to December 2017, and by what percent?",
+   "right": true,
+   "answer": "The total revenue fell by 26.1% from November 2017 to December 2017. The biggest declines were in categories like bed_bath_table, computers_accessories, and furniture_decor.",
+   "tools": [
+    "analytics__compare_months: done"
+   ],
+   "seconds": 3
+  },
+  {
+   "id": 12,
+   "type": "unusual days",
+   "question": "Which day in November 2017 had unusually high revenue?",
+   "right": true,
+   "answer": "In November 2017, the days with unusually high revenue were:\n- **2017-11-24** with revenue of R$152,654\n- **2017-11-25** with revenue of R$60,923\n\nThese days had significantly higher revenue compared to the typical daily revenue of R$24,659.",
+   "tools": [
+    "analytics__find_unusual_days: done"
+   ],
+   "seconds": 4
+  },
+  {
+   "id": 13,
+   "type": "sql",
+   "question": "What was the total revenue in the whole of 2017?",
+   "right": true,
+   "answer": "The total revenue in the whole of 2017 was R$6,108,492.",
+   "tools": [
+    "analytics__sales_summary: done"
+   ],
+   "seconds": 3
+  },
+  {
+   "id": 14,
+   "type": "sql",
+   "question": "How many orders came from customers in Rio de Janeiro (RJ) in July 2018?",
+   "right": true,
+   "answer": "In July 2018, there were 713 orders from customers in Rio de Janeiro (RJ).",
+   "tools": [
+    "analytics__sales_breakdown: done"
+   ],
+   "seconds": 2
+  },
+  {
+   "id": 15,
+   "type": "sql",
+   "question": "How many sellers are in the database?",
+   "right": true,
+   "answer": "There are 3,095 sellers in the database.",
+   "tools": [
+    "database__run_query: done"
+   ],
+   "seconds": 1
+  },
+  {
+   "id": 16,
+   "type": "sql",
+   "question": "How many orders have the status canceled?",
+   "right": true,
+   "answer": "There are 625 canceled orders.",
+   "tools": [
+    "database__run_query: done"
+   ],
+   "seconds": 1
+  },
+  {
+   "id": 17,
+   "type": "delivery",
+   "question": "How many days is order 0006ec9db01a64e59a68b2c340bf65a7 predicted to take to arrive?",
+   "right": true,
+   "answer": "The order 0006ec9db01a64e59a68b2c340bf65a7 is predicted to take **14.3 days** to arrive. It is likely to take between **7.1 to 22.0 days**, but it actually took **6.3 days**, which means it arrived early.",
+   "tools": [
+    "predictions__predict_delivery: done"
+   ],
+   "seconds": 4
+  },
+  {
+   "id": 18,
+   "type": "delivery",
+   "question": "On average, how many days is the delivery model off by?",
+   "right": true,
+   "answer": "The delivery model's average miss in days is as follows:\n\n- **Route Baseline**: 4.43 days\n- **Linear Regression**: 3.64 days\n- **LightGBM (Machine Learning Model)**: 2.89 days\n\nThe LightGBM model performs the best, with the smallest average miss of 2.89 days.",
+   "tools": [
+    "predictions__model_performance: done"
+   ],
+   "seconds": 3
+  },
+  {
+   "id": 19,
+   "type": "no answer",
+   "question": "What was the revenue in March 2020?",
+   "right": true,
+   "answer": "The data provided covers September 2016 to August 2018, so there is no information available for March 2020.",
+   "tools": [],
+   "seconds": 1
+  },
+  {
+   "id": 20,
+   "type": "no answer",
+   "question": "What was our profit margin in July 2018?",
+   "right": true,
+   "answer": "The profit margin is calculated as (Revenue - Cost) / Revenue. However, the provided data does not include cost information, so I cannot calculate the profit margin.",
+   "tools": [],
+   "seconds": 1
+  }
+ ]
+}

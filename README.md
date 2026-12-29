@@ -94,15 +94,29 @@ the data, and the right reply is to say so. 20 questions are for finding and fix
 .venv\Scripts\python -m benchmark.run --set final
 ```
 
-First practice run, with `qwen3:8b` on a Kaggle GPU: **14 of 20 right (70%)**. The mistakes were:
+Results with `qwen3:8b` on a Kaggle GPU (about 2 seconds per question):
+
+| Run | Right |
+|---|---|
+| Practice, before any fixes | 14 of 20 |
+| Practice, after the first fixes | 19 of 20 |
+| Practice, after the second fix | 20 of 20 |
+| **Final questions, asked once** | **9 of 10** |
+
+What the practice questions showed, and what was changed:
 
 - **Comparing months (2 wrong):** the model picked the wrong pair of months, so the tool now asks for both.
 - **Questions that need SQL (4 wrong):** the model never ran a query. The query tool now lists every
   table, whole years work without SQL, and an answer such as "let me check that" is sent back once.
+- **Month or year (1 wrong, caused by the first fixes):** the bot mixed up December 2017 with the whole
+  of 2017, so the tools now say which of the two they covered.
 
-After those fixes, a second practice run got **19 of 20 right (95%)**. The one mistake was new: the bot
-mixed up December 2017 with the whole of 2017, so the tools now say which of the two they covered.
-Practice scores look better than the real ones, because the fixes were based on the same questions.
+The one final question marked wrong asked if an order would take more or less than 30 days, and how many
+days exactly. The bot gave the right number (17.4 days) but never said "less", so it stays marked wrong.
+
+The final score is the one to trust, because the fixes were based on the practice questions. It is still
+a small test: with 10 questions, the true score is likely between 60% and 98%. The final questions are
+also similar in style to the practice ones.
 
 `benchmark/kaggle_benchmark.ipynb` runs the benchmark on Kaggle's free GPU.
 
