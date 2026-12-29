@@ -5,7 +5,7 @@ from typing import Any
 
 from mcp.server import MCPServer
 
-from .. import config, seed
+from .. import config
 from .common import READ, SHARED_WRITE, friendly
 
 mcp = MCPServer("sheets", log_level="WARNING")
@@ -20,8 +20,11 @@ def google():
 
 
 def local_sheets():
-    seed.ensure()
-    return {p.stem: p for p in sorted((config.DATA / "sheets").glob("*.csv"))}
+    folder = config.DATA / "sheets"
+    if not (folder / "follow_ups.csv").exists():
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "follow_ups.csv").write_text("date,owner,action\n", encoding="utf-8")
+    return {p.stem: p for p in sorted(folder.glob("*.csv"))}
 
 
 def local_sheet(name):
@@ -42,7 +45,7 @@ def read_rows(name):
 @mcp.tool(annotations=READ)
 @friendly
 def list_sheets() -> dict[str, Any]:
-    """List the spreadsheet tabs, such as monthly targets."""
+    """List the spreadsheet tabs."""
     book = google()
     return {"sheets": [w.title for w in book.worksheets()] if book else list(local_sheets())}
 
@@ -50,7 +53,7 @@ def list_sheets() -> dict[str, Any]:
 @mcp.tool(annotations=READ)
 @friendly
 def read_sheet(name: str) -> dict[str, Any]:
-    """Read a sheet. 'targets' holds each month's revenue target."""
+    """Read a sheet. 'follow_ups' is the list of actions to take."""
     rows = read_rows(name)
     return {"sheet": name, "header": rows[0] if rows else [], "rows": rows[1:201],
             "more_rows_exist": len(rows) > 201}

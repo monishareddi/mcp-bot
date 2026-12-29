@@ -12,6 +12,10 @@ class LLMError(Exception):
     pass
 
 
+class LLMTimeout(LLMError):
+    pass
+
+
 @dataclass
 class Call:
     name: str
@@ -65,7 +69,7 @@ class Ollama:
                 raise LLMError(f"The model isn't downloaded yet. Run: ollama pull {self.model}") from error
             raise LLMError(f"Ollama error {error.code}: {detail}") from error
         except TimeoutError as error:
-            raise LLMError("Ollama took over 15 minutes. Try OLLAMA_MODEL=qwen3:4b in .env") from error
+            raise LLMTimeout("Ollama took over 15 minutes. Try OLLAMA_MODEL=qwen3:4b in .env") from error
         except OSError as error:
             raise LLMError("Can't reach Ollama. Install it from https://ollama.com and open it.") from error
         message = body["message"]

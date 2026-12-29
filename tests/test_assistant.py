@@ -2,18 +2,51 @@ import asyncio
 import json
 import os
 import random
+import sqlite3
 import threading
-from datetime import date
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
+import pandas as pd
 import pytest
 
-from assistant import analysis, config, db, demo, engine, llm, seed
+from assistant import analysis, config, db, demo, engine, llm
 from assistant.agent import Agent
 from assistant.host import Host
-from assistant.servers import reports, sheets, slack
+from assistant.servers import analytics, reports, sheets, slack
+from ml import load_data
 
-TODAY = date.today()
+
+def small_olist():
+    """Two months of made-up orders with the same columns as the real data."""
+    rng = random.Random(2)
+    orders, items = [], []
+
+    def add(day, product, price, status="delivered"):
+        n = len(orders)
+        orders.append((f"o{n}", f"c{n % 6}", status, f"{day} 10:00:00"))
+        for line in range(1, 1 + rng.randint(1, 2)):
+            items.append((f"o{n}", line, product, f"s{n % 2}", price, 9.5))
+    for month, count in (("2018-06", 4), ("2018-07", 5)):
+        for day in range(1, 31):
+            for _ in range(count):
+                add(f"{month}-{day:02}", rng.choice(["p0", "p1", "p2"]), rng.randint(20, 200) + 0.5)
+    add("2018-07-15", "p0", 90000.0)
+    add("2018-07-16", "p1", 77777.0, "canceled")
+    return load_data.clean({
+        "orders": pd.DataFrame(orders, columns=["order_id", "customer_id", "order_status",
+                                                "order_purchase_timestamp"]),
+        "order_items": pd.DataFrame(items, columns=["order_id", "order_item_id", "product_id",
+                                                    "seller_id", "price", "freight_value"]),
+        "customers": pd.DataFrame({"customer_id": [f"c{n}" for n in range(6)],
+                                   "customer_state": ["SP", "RJ", "MG"] * 2}),
+        "sellers": pd.DataFrame({"seller_id": ["s0", "s1"], "seller_state": ["SP", "PR"]}),
+        "products": pd.DataFrame({"product_id": ["p0", "p1", "p2"],
+                                  "product_category_name": ["brinquedos", "<b>", None],
+                                  "product_name_lenght": 1, "product_description_lenght": 1}),
+        "categories": pd.DataFrame({"product_category_name": ["brinquedos"],
+                                    "product_category_name_english": ["toys"]}),
+        "geolocation": pd.DataFrame({"geolocation_zip_code_prefix": [1], "geolocation_lat": [-23.0],
+                                     "geolocation_lng": [-46.0]})})
 
 
 @pytest.fixture(autouse=True)
@@ -24,8 +57,10 @@ def workspace(tmp_path, monkeypatch):
     monkeypatch.setenv("ASSISTANT_REPORTS_DIR", str(tmp_path / "reports"))
     monkeypatch.setattr(config, "DATA", tmp_path / "data")
     monkeypatch.setattr(config, "REPORTS", tmp_path / "reports")
-    monkeypatch.setattr(config, "DB_FILE", tmp_path / "data" / "sales.db")
-    seed.seed()
+    monkeypatch.setattr(config, "DB_FILE", tmp_path / "data" / "olist.db")
+    monkeypatch.setattr(config, "LOG_FILE", tmp_path / "logs" / "tool_calls.jsonl")
+    config.DATA.mkdir()
+    load_data.save(small_olist(), config.DB_FILE)
     return tmp_path
 
 
@@ -59,26 +94,47 @@ def test_cpp_and_python_engines_agree():
 
 
 def test_periods():
-    assert analysis.parse_period("last_month", date(2027, 1, 5)) == (
-        "2026-12", date(2026, 12, 1), date(2027, 1, 1))
-    assert analysis.parse_period("Last month", date(2026, 12, 29))[0] == "2026-11"
-    assert analysis.parse_period("2024-02")[1:] == (date(2024, 2, 1), date(2024, 3, 1))
-    for bad in ("2026-13", "yesterday", ""):
+    assert analysis.parse_period("Last month") == "2018-07"
+    assert analysis.parse_period("2017-11") == "2017-11"
+    assert (analysis.month_before("2018-01"), analysis.month_before("2018-03")) == ("2017-12", "2018-02")
+    for bad in ("2018-13", "yesterday", ""):
         with pytest.raises(ValueError):
             analysis.parse_period(bad)
+    with pytest.raises(ValueError, match="no sales in 2015|must be|no sales"):
+        analysis.summary("2020-01")
 
 
 def test_figures_match_plain_sql():
-    label = analysis.parse_period("last_month")[0]
-    count, total = db.query("SELECT COUNT(*), SUM(revenue) FROM orders WHERE order_date LIKE ?",
-                            (label + "%",))[1][0]
+    count, total = db.query(
+        "SELECT COUNT(DISTINCT i.order_id), SUM(i.price) FROM order_items i "
+        "JOIN orders o ON o.order_id = i.order_id WHERE o.order_status <> 'canceled' "
+        "AND o.order_purchase_timestamp LIKE '2018-07%'")[1][0]
     summary = analysis.summary("last_month")
     assert (summary["orders"], summary["revenue"]) == (count, round(total))
+    assert summary["average_order"] == pytest.approx(total / count, abs=0.01)
     for dimension in analysis.DIMENSIONS:
         assert sum(r["revenue"] for r in analysis.compare("last_month", dimension)["rows"]) == \
             pytest.approx(total, abs=5)
-    assert label + "-18" in [d["date"] for d in analysis.unusual_days("last_month")["unusual_days"]]
-    assert analysis.compare("last_month", "region")["rows"][0]["name"] == "West"
+        assert sum(r["share_percent"] for r in analysis.breakdown("last_month", dimension)["rows"]) == \
+            pytest.approx(100, abs=0.3)
+    # the huge order counts, and the cancelled one on the 16th doesn't
+    assert [d["date"] for d in analysis.unusual_days("last_month")["unusual_days"]] == ["2018-07-15"]
+
+
+def test_incomplete_month_has_a_warning():
+    connection = sqlite3.connect(config.DB_FILE)
+    connection.execute("UPDATE orders SET order_purchase_timestamp = '2018-08-02' WHERE order_id = 'o1'")
+    connection.commit()
+    connection.close()
+    assert "incomplete" in analysis.compare("2018-08", "category")["note"]
+    assert "incomplete" in open(reports.create_sales_report(["x"], "2018-08")["report"], encoding="utf-8").read()
+    assert "note" not in analysis.summary("2018-07")
+
+
+def test_falls_and_rises_do_not_overlap():
+    result = analytics.compare_with_previous_month("category")
+    names = [[r["name"] for r in result[k]] for k in ("biggest_falls", "biggest_rises")]
+    assert not set(names[0]) & set(names[1]) and names[1][0] == "toys"
 
 
 @pytest.mark.parametrize("sql", [
@@ -98,29 +154,35 @@ def test_endless_query_is_stopped(monkeypatch):
 
 @pytest.mark.skipif(not os.environ.get("TEST_DATABASE_URL"), reason="no PostgreSQL to test with")
 def test_postgres(monkeypatch):
-    local = analysis.compare("last_month", "region")
+    local = analysis.compare("last_month", "category"), analysis.summary("last_month")
     monkeypatch.setenv("DATABASE_URL", os.environ["TEST_DATABASE_URL"])
-    seed.seed_postgres()
-    assert analysis.compare("last_month", "region") == local
-    assert analysis.unusual_days("last_month")["unusual_days"]
+    db.copy_to_postgres()
+    assert (analysis.compare("last_month", "category"), analysis.summary("last_month")) == local
     for sql in ("DELETE FROM orders", "COMMIT; DELETE FROM orders", "SELECT 1; DROP TABLE orders"):
         with pytest.raises(Exception):
             db.query(sql)
     with pytest.raises(Exception):  # must not overwrite tables that exist
-        seed.seed_postgres()
+        db.copy_to_postgres()
     assert db.query("SELECT COUNT(*) FROM orders")[1][0][0] > 0
 
 
-def test_report_is_escaped_and_formatted():
+def test_missing_database_gives_a_clear_message(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "DB_FILE", tmp_path / "nothing.db")
+    with pytest.raises(FileNotFoundError, match="ml.load_data"):
+        analysis.summary("last_month")
+
+
+def test_report_is_escaped_and_shows_its_sql():
     path = reports.create_sales_report(["<script>alert(1)</script>"])["report"]
     page = open(path, encoding="utf-8").read()
-    assert "<script>" not in page and "&lt;script&gt;" in page
-    assert reports.rupees(1234567) == "₹12,34,567" and reports.rupees(-950) == "-₹950"
+    assert "<script>" not in page and "&lt;script&gt;" in page and "<td><b></td>" not in page
+    assert "FROM sales WHERE month = &#x27;2018-07&#x27;" in page
+    assert reports.money(1234567.4) == "R$ 1,234,567"
 
 
 def test_sheets_and_slack():
-    sheets.append_row("follow_ups", [str(TODAY), "Asha", "Call West"])
-    assert sheets.read_sheet("follow_ups")["rows"] == [[str(TODAY), "Asha", "Call West"]]
+    sheets.append_row("follow_ups", ["2018-07-31", "Asha", "Call West"])
+    assert sheets.read_sheet("follow_ups")["rows"] == [["2018-07-31", "Asha", "Call West"]]
     for name, row in (("../crm", ["x"]), ("follow_ups", ["too few"])):
         with pytest.raises(Exception):
             sheets.append_row(name, row)
@@ -190,6 +252,10 @@ def test_chat_with_ollama(monkeypatch, workspace):
     assert "already made" in results[2] and "must be one of" in results[3]
     assert "sales-report" in results[4] and "declined" in results[5]
     assert not (workspace / "data" / "slack_messages.jsonl").exists()
+    log = [json.loads(line) for line in config.LOG_FILE.read_text(encoding="utf-8").splitlines()]
+    assert [entry["status"] for entry in log] == [
+        "done", "unknown tool", "repeated", "failed", "done", "declined"]
+    assert log[0]["question"] == "Report please" and '"revenue"' in log[0]["result"]
 
 
 def test_failed_turn_is_forgotten(monkeypatch):

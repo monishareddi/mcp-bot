@@ -1,11 +1,10 @@
-# Reads the sales database. SQLite by default, PostgreSQL if DATABASE_URL is set.
+# Reads the Olist database. SQLite by default, PostgreSQL if DATABASE_URL is set.
 import os
 import sqlite3
 import time
-from datetime import date
 from decimal import Decimal
 
-from . import config, seed
+from . import config
 
 MAX_SECONDS = 10
 
@@ -40,7 +39,8 @@ def query(sql, params=(), limit=None):
             rows = cursor.fetchmany(limit) if limit else cursor.fetchall()
             return [c.name for c in cursor.description], [[_plain(v) for v in r] for r in rows]
 
-    seed.ensure()
+    if not config.DB_FILE.exists():
+        raise FileNotFoundError("There is no database yet. Run: python -m ml.load_data")
     connection = sqlite3.connect(f"{config.DB_FILE.as_uri()}?mode=ro", uri=True)
     try:
         connection.set_authorizer(_sqlite_guard)
@@ -55,10 +55,22 @@ def query(sql, params=(), limit=None):
         connection.close()
 
 
-def orders_between(start: date, end: date):
-    """Orders from start up to, but not including, end."""
-    columns, rows = query(
-        "SELECT order_date, product, category, region, revenue FROM orders "
-        "WHERE order_date >= ? AND order_date < ? ORDER BY order_date",
-        (start.isoformat(), end.isoformat()))
-    return [dict(zip(columns, row)) for row in rows]
+def copy_to_postgres():
+    """Copies the Olist tables into DATABASE_URL. Fails if they already exist."""
+    import psycopg
+    from ml.load_data import SALES_VIEW
+    source = sqlite3.connect(f"{config.DB_FILE.as_uri()}?mode=ro", uri=True)
+    types = {"INTEGER": "BIGINT", "REAL": "DOUBLE PRECISION"}
+    try:
+        with psycopg.connect(os.environ["DATABASE_URL"]) as target:
+            tables = source.execute("SELECT name FROM sqlite_master WHERE type = 'table'").fetchall()
+            for (table,) in tables:
+                columns = [(c[1], types.get(c[2], "TEXT"))
+                           for c in source.execute(f'PRAGMA table_info("{table}")')]
+                target.execute(f'CREATE TABLE "{table}" ({", ".join(f"{n} {t}" for n, t in columns)})')
+                with target.cursor().copy(f'COPY "{table}" FROM STDIN') as copy:
+                    for row in source.execute(f'SELECT * FROM "{table}"'):
+                        copy.write_row(row)
+            target.execute(SALES_VIEW)
+    finally:
+        source.close()

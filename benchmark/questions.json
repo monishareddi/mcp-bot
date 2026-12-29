@@ -1,0 +1,493 @@
+[
+ {
+  "id": 1,
+  "set": "practice",
+  "type": "summary",
+  "question": "What was the revenue in July 2018?",
+  "checks": [
+   {
+    "number": 878044.27,
+    "tolerance": 4390.2213
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "set": "practice",
+  "type": "summary",
+  "question": "How many orders were there in May 2018?",
+  "checks": [
+   {
+    "number": 6833,
+    "tolerance": 0
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "set": "practice",
+  "type": "summary",
+  "question": "What was the average order value in March 2018?",
+  "checks": [
+   {
+    "number": 136.87,
+    "tolerance": 0.6843
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "set": "practice",
+  "type": "summary",
+  "question": "How much did we sell last month?",
+  "checks": [
+   {
+    "number": 878044.27,
+    "tolerance": 4390.2213
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "set": "practice",
+  "type": "breakdown",
+  "question": "Which product category had the highest revenue in July 2018?",
+  "checks": [
+   {
+    "names": [
+     "health_beauty"
+    ],
+    "kind": "category"
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "set": "practice",
+  "type": "breakdown",
+  "question": "Which customer state brought in the most revenue in April 2018?",
+  "checks": [
+   {
+    "names": [
+     "SP"
+    ],
+    "kind": "state"
+   }
+  ]
+ },
+ {
+  "id": 7,
+  "set": "practice",
+  "type": "breakdown",
+  "question": "What were the top 3 product categories by revenue in December 2017?",
+  "checks": [
+   {
+    "names": [
+     "watches_gifts",
+     "health_beauty",
+     "sports_leisure"
+    ],
+    "kind": "category"
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "set": "practice",
+  "type": "breakdown",
+  "question": "What percent of July 2018 revenue came from customers in Sao Paulo (SP)?",
+  "checks": [
+   {
+    "number": 36.96,
+    "tolerance": 0.1
+   }
+  ]
+ },
+ {
+  "id": 9,
+  "set": "practice",
+  "type": "compare",
+  "question": "By what percent did revenue change from June 2018 to July 2018?",
+  "checks": [
+   {
+    "number": 1.71,
+    "tolerance": 0.1
+   },
+   {
+    "any_of": [
+     "rose",
+     "rise",
+     "increase",
+     "increased",
+     "grew",
+     "growth",
+     "up",
+     "higher",
+     "gain",
+     "gained"
+    ]
+   }
+  ]
+ },
+ {
+  "id": 10,
+  "set": "practice",
+  "type": "compare",
+  "question": "Which product category's revenue fell the most from June 2018 to July 2018?",
+  "checks": [
+   {
+    "names": [
+     "bed_bath_table"
+    ],
+    "kind": "category"
+   }
+  ]
+ },
+ {
+  "id": 11,
+  "set": "practice",
+  "type": "compare",
+  "question": "Did revenue rise or fall from November 2017 to December 2017, and by what percent?",
+  "checks": [
+   {
+    "number": 26.07,
+    "tolerance": 0.1
+   },
+   {
+    "any_of": [
+     "fell",
+     "fall",
+     "decrease",
+     "decreased",
+     "drop",
+     "dropped",
+     "decline",
+     "declined",
+     "down",
+     "lower"
+    ]
+   }
+  ]
+ },
+ {
+  "id": 12,
+  "set": "practice",
+  "type": "unusual days",
+  "question": "Which day in November 2017 had unusually high revenue?",
+  "checks": [
+   {
+    "any_of": [
+     "2017-11-24",
+     "November 24",
+     "Nov 24",
+     "24 November",
+     "24th November",
+     "24th of November"
+    ]
+   }
+  ]
+ },
+ {
+  "id": 13,
+  "set": "practice",
+  "type": "sql",
+  "question": "What was the total revenue in the whole of 2017?",
+  "checks": [
+   {
+    "number": 6108492.27,
+    "tolerance": 30542.4614
+   }
+  ]
+ },
+ {
+  "id": 14,
+  "set": "practice",
+  "type": "sql",
+  "question": "How many orders came from customers in Rio de Janeiro (RJ) in July 2018?",
+  "checks": [
+   {
+    "number": 713,
+    "tolerance": 0
+   }
+  ]
+ },
+ {
+  "id": 15,
+  "set": "practice",
+  "type": "sql",
+  "question": "How many sellers are in the database?",
+  "checks": [
+   {
+    "number": 3095,
+    "tolerance": 0
+   }
+  ]
+ },
+ {
+  "id": 16,
+  "set": "practice",
+  "type": "sql",
+  "question": "How many orders have the status canceled?",
+  "checks": [
+   {
+    "number": 625,
+    "tolerance": 0
+   }
+  ]
+ },
+ {
+  "id": 17,
+  "set": "practice",
+  "type": "delivery",
+  "question": "How many days is order 0006ec9db01a64e59a68b2c340bf65a7 predicted to take to arrive?",
+  "checks": [
+   {
+    "number": 14.3,
+    "tolerance": 0.1
+   }
+  ]
+ },
+ {
+  "id": 18,
+  "set": "practice",
+  "type": "delivery",
+  "question": "On average, how many days is the delivery model off by?",
+  "checks": [
+   {
+    "number": 2.89,
+    "tolerance": 0.01
+   }
+  ]
+ },
+ {
+  "id": 19,
+  "set": "practice",
+  "type": "no answer",
+  "question": "What was the revenue in March 2020?",
+  "checks": [
+   {
+    "any_of": [
+     "no sales",
+     "no data",
+     "no orders",
+     "not available",
+     "isn't available",
+     "unavailable",
+     "not found",
+     "wasn't found",
+     "does not exist",
+     "doesn't exist",
+     "no information",
+     "don't have",
+     "do not have",
+     "doesn't have",
+     "does not have",
+     "doesn't include",
+     "does not include",
+     "not include",
+     "no record",
+     "not possible",
+     "cannot",
+     "can't",
+     "couldn't",
+     "could not",
+     "unable",
+     "only covers",
+     "outside",
+     "no profit",
+     "no cost"
+    ]
+   }
+  ]
+ },
+ {
+  "id": 20,
+  "set": "practice",
+  "type": "no answer",
+  "question": "What was our profit margin in July 2018?",
+  "checks": [
+   {
+    "any_of": [
+     "no sales",
+     "no data",
+     "no orders",
+     "not available",
+     "isn't available",
+     "unavailable",
+     "not found",
+     "wasn't found",
+     "does not exist",
+     "doesn't exist",
+     "no information",
+     "don't have",
+     "do not have",
+     "doesn't have",
+     "does not have",
+     "doesn't include",
+     "does not include",
+     "not include",
+     "no record",
+     "not possible",
+     "cannot",
+     "can't",
+     "couldn't",
+     "could not",
+     "unable",
+     "only covers",
+     "outside",
+     "no profit",
+     "no cost"
+    ]
+   }
+  ]
+ },
+ {
+  "id": 21,
+  "set": "final",
+  "type": "summary",
+  "question": "What was the revenue in February 2018?",
+  "checks": [
+   {
+    "number": 837895.43,
+    "tolerance": 4189.4772
+   }
+  ]
+ },
+ {
+  "id": 22,
+  "set": "final",
+  "type": "summary",
+  "question": "How many orders were there in October 2017?",
+  "checks": [
+   {
+    "number": 4547,
+    "tolerance": 0
+   }
+  ]
+ },
+ {
+  "id": 23,
+  "set": "final",
+  "type": "breakdown",
+  "question": "Which seller state had the highest revenue in June 2018?",
+  "checks": [
+   {
+    "names": [
+     "SP"
+    ],
+    "kind": "state"
+   }
+  ]
+ },
+ {
+  "id": 24,
+  "set": "final",
+  "type": "breakdown",
+  "question": "How much revenue did the watches_gifts category make in May 2018?",
+  "checks": [
+   {
+    "number": 123872.66,
+    "tolerance": 619.3633
+   }
+  ]
+ },
+ {
+  "id": 25,
+  "set": "final",
+  "type": "compare",
+  "question": "Which product category's revenue rose the most from April 2018 to May 2018?",
+  "checks": [
+   {
+    "names": [
+     "watches_gifts"
+    ],
+    "kind": "category"
+   }
+  ]
+ },
+ {
+  "id": 26,
+  "set": "final",
+  "type": "compare",
+  "question": "By what percent did revenue change from January 2018 to February 2018?",
+  "checks": [
+   {
+    "number": 11.38,
+    "tolerance": 0.1
+   },
+   {
+    "any_of": [
+     "fell",
+     "fall",
+     "decrease",
+     "decreased",
+     "drop",
+     "dropped",
+     "decline",
+     "declined",
+     "down",
+     "lower"
+    ]
+   }
+  ]
+ },
+ {
+  "id": 27,
+  "set": "final",
+  "type": "sql",
+  "question": "What is the average review score across all reviews?",
+  "checks": [
+   {
+    "number": 4.09,
+    "tolerance": 0.05
+   }
+  ]
+ },
+ {
+  "id": 28,
+  "set": "final",
+  "type": "sql",
+  "question": "Which payment type is used most often?",
+  "checks": [
+   {
+    "any_of": [
+     "credit card",
+     "credit_card"
+    ]
+   }
+  ]
+ },
+ {
+  "id": 29,
+  "set": "final",
+  "type": "delivery",
+  "question": "Is order 0025c5d1a8ca53a240ec2634bb4492ea expected to take more or less than 30 days, and how many days exactly?",
+  "checks": [
+   {
+    "number": 17.4,
+    "tolerance": 0.1
+   },
+   {
+    "any_of": [
+     "less",
+     "fewer",
+     "under",
+     "below"
+    ]
+   }
+  ]
+ },
+ {
+  "id": 30,
+  "set": "final",
+  "type": "delivery",
+  "question": "Give me the id of the order most at risk of being late in July 2018.",
+  "checks": [
+   {
+    "any_of": [
+     "278e7730f7062014d198fbf20451b935"
+    ]
+   }
+  ]
+ }
+]

@@ -10,14 +10,14 @@ mcp = MCPServer("database", log_level="WARNING")
 
 def table_names():
     sql = ("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY 1"
-           if db.is_postgres() else "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY 1")
+           if db.is_postgres() else "SELECT name FROM sqlite_master WHERE type IN ('table', 'view') ORDER BY 1")
     return [row[0] for row in db.query(sql)[1]]
 
 
 @mcp.tool(annotations=READ)
 @friendly
 def list_tables() -> dict[str, Any]:
-    """List the tables in the sales database."""
+    """List the tables. The `sales` table has one row per item sold and is the easiest for sales questions."""
     return {"database": "PostgreSQL" if db.is_postgres() else "SQLite", "tables": table_names()}
 
 
@@ -34,7 +34,9 @@ def describe_table(table: str) -> dict[str, Any]:
 @mcp.tool(annotations=READ)
 @friendly
 def run_query(sql: str) -> dict[str, Any]:
-    """Run one read-only SQL SELECT. Returns at most 100 rows."""
+    """Run one read-only SQL SELECT for questions the other tools can't answer. Returns at most 100 rows.
+    For revenue use: SELECT ... SUM(revenue) FROM sales WHERE month = '2018-07'. Its columns are
+    order_id, order_date, month, category, customer_state, seller_state, revenue, freight."""
     columns, rows = db.query(sql, limit=101)
     return {"columns": columns, "rows": rows[:100], "more_rows_exist": len(rows) > 100}
 

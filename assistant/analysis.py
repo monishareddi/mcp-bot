@@ -3,22 +3,29 @@ import re
 from datetime import date, timedelta
 
 from . import db, engine
-from .seed import month_start
 
-DIMENSIONS = ("product", "category", "region")
+LAST_FULL_MONTH = "2018-07"
+# Orders fade out from about 22 August 2018 because the data collection ends there.
+INCOMPLETE = {"2018-08": "The data for August 2018 is incomplete: orders fade out after the 21st. "
+                         "Don't read a fall in this month as a real drop in sales."}
+DIMENSIONS = ("category", "customer_state", "seller_state")
+SALES_SQL = ("SELECT order_id, order_date, category, customer_state, seller_state, revenue "
+             "FROM sales WHERE month = ?")
 
 
-def parse_period(period, today=None):
-    """'last_month', 'this_month' or 'YYYY-MM' -> (label, first day, day after the last)."""
-    today = today or date.today()
+def parse_period(period):
+    """'last_month' or 'YYYY-MM' -> 'YYYY-MM'. Last month means the last full month in the data."""
     text = period.strip().lower().replace(" ", "_")
-    if text in ("last_month", "this_month"):
-        start = month_start(today, 1 if text == "last_month" else 0)
-    elif re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", text) and text[:4] != "0000":
-        start = date(int(text[:4]), int(text[5:]), 1)
-    else:
-        raise ValueError("period must be 'last_month', 'this_month' or a month like '2026-11'")
-    return start.isoformat()[:7], start, month_start(start, -1)
+    if text == "last_month":
+        return LAST_FULL_MONTH
+    if re.fullmatch(r"20\d{2}-(0[1-9]|1[0-2])", text):
+        return text
+    raise ValueError("period must be 'last_month' or a month like '2018-07'")
+
+
+def month_before(month):
+    first = date.fromisoformat(month + "-01")
+    return (first - timedelta(days=1)).isoformat()[:7]
 
 
 def check_dimension(dimension):
@@ -26,90 +33,69 @@ def check_dimension(dimension):
         raise ValueError(f"dimension must be one of: {', '.join(DIMENSIONS)}")
 
 
-def load(period, today=None):
-    label, start, end = parse_period(period, today)
-    orders = db.orders_between(start, end)
-    if not orders:
-        raise ValueError(f"There are no orders in {label}")
-    return label, start, end, orders
+def load(month):
+    columns, rows = db.query(SALES_SQL, (month,))
+    if not rows:
+        raise ValueError(f"There are no sales in {month}. The data covers 2016-09 to 2018-08")
+    return [dict(zip(columns, row)) for row in rows]
 
 
-def totals(orders, dimension):
-    return dict(engine.group_sum([o[dimension] for o in orders], [o["revenue"] for o in orders]))
+def with_note(result):
+    note = INCOMPLETE.get(result["month"])
+    return {**result, "note": note} if note else result
+
+
+def totals(sales, dimension):
+    return dict(engine.group_sum([s[dimension] for s in sales], [s["revenue"] for s in sales]))
 
 
 def change(new, old):
     return round((new - old) / old * 100, 1) if old else None
 
 
-def summary(period, today=None):
-    label, _, _, orders = load(period, today)
-    stats = engine.summarize([o["revenue"] for o in orders])
-    return {"month": label, "orders": stats["count"], "revenue": round(stats["total"]),
-            "average_order": round(stats["mean"]), "median_order": round(stats["median"]),
-            "largest_order": round(stats["max"])}
+def summary(period):
+    month = parse_period(period)
+    orders = engine.summarize(list(totals(load(month), "order_id").values()))
+    return with_note({
+        "month": month, "orders": orders["count"], "revenue": round(orders["total"]),
+        "average_order": round(orders["mean"], 2), "median_order": round(orders["median"], 2),
+        "largest_order": round(orders["max"], 2)})
 
 
-def breakdown(period, dimension, today=None):
+def breakdown(period, dimension, limit=10):
     check_dimension(dimension)
-    label, _, _, orders = load(period, today)
-    groups = totals(orders, dimension)
+    month = parse_period(period)
+    groups = totals(load(month), dimension)
     whole = sum(groups.values())
-    return {"month": label, "dimension": dimension, "rows": [
-        {"name": k, "revenue": round(v), "share_percent": round(v / whole * 100, 1) if whole else 0}
-        for k, v in groups.items()]}
+    return with_note({
+        "month": month, "dimension": dimension, "groups_in_total": len(groups), "rows": [
+            {"name": k, "revenue": round(v), "share_percent": round(v / whole * 100, 1)}
+            for k, v in list(groups.items())[:max(1, min(limit, 100))]]})
 
 
-def compare(period, dimension, today=None):
+def compare(period, dimension):
+    """Rows are sorted from the biggest fall in revenue to the biggest rise."""
     check_dimension(dimension)
-    today = today or date.today()
-    label, start, end, orders = load(period, today)
-    previous_start = month_start(start, 1)
-    before = db.orders_between(previous_start, start)
-    if not before:
-        raise ValueError(f"There are no orders in the month before {label}")
-    now, old = totals(orders, dimension), totals(before, dimension)
+    month = parse_period(period)
+    previous = month_before(month)
+    now, old = totals(load(month), dimension), totals(load(previous), dimension)
     rows = [{"name": k, "revenue": round(now.get(k, 0)), "previous": round(old.get(k, 0)),
              "change_percent": change(now.get(k, 0), old.get(k, 0))} for k in sorted({*now, *old})]
     rows.sort(key=lambda r: r["revenue"] - r["previous"])
-    result = {"month": label, "previous_month": previous_start.isoformat()[:7],
-              "revenue": round(sum(now.values())), "previous_revenue": round(sum(old.values())),
-              "change_percent": change(sum(now.values()), sum(old.values())),
-              "dimension": dimension, "rows": rows}
-    if end > today:
-        result["note"] = f"{label} is not finished, so it is being compared with a full month"
-    return result
+    return with_note({
+        "month": month, "previous_month": previous, "dimension": dimension,
+        "revenue": round(sum(now.values())), "previous_revenue": round(sum(old.values())),
+        "change_percent": change(sum(now.values()), sum(old.values())), "rows": rows})
 
 
-def daily(orders, start, end):
-    by_day = dict(engine.group_sum([str(o["order_date"])[:10] for o in orders],
-                                   [o["revenue"] for o in orders]))
-    days = [(start + timedelta(days=n)).isoformat() for n in range((end - start).days)]
-    return [(d, by_day.get(d, 0.0)) for d in days]
-
-
-def unusual_days(period, today=None):
-    today = today or date.today()
-    label, start, end, orders = load(period, today)
-    series = daily(orders, start, min(end, today))
+def unusual_days(period):
+    month = parse_period(period)
+    by_day = totals(load(month), "order_date")
+    first = date.fromisoformat(month + "-01")
+    days = [first + timedelta(days=n) for n in range(31)]
+    series = [(d.isoformat(), by_day.get(d.isoformat(), 0.0)) for d in days if d.month == first.month]
     values = [v for _, v in series]
-    return {"month": label,
-            "typical_day_revenue": round(engine.summarize(values)["median"]) if values else 0,
-            "unusual_days": [{"date": series[i][0], "revenue": round(series[i][1]),
-                              "score": round(z, 1)}
-                             for i, z in engine.find_outliers(values, 3.5)]}
-
-
-def forecast(today=None):
-    today = today or date.today()
-    orders = db.orders_between(month_start(today, 12), month_start(today))
-    monthly = sorted(engine.group_sum([str(o["order_date"])[:7] for o in orders],
-                                      [o["revenue"] for o in orders]))
-    if len(monthly) < 3:
-        raise ValueError("A forecast needs at least 3 full months of orders")
-    fit = engine.linear_fit([v for _, v in monthly])
-    return {"forecast_month": month_start(today).isoformat()[:7],
-            "forecast_revenue": round(max(0, fit["intercept"] + fit["slope"] * len(monthly))),
-            "monthly_trend": round(fit["slope"]), "fit_r2": round(fit["r2"], 2),
-            "history": [{"month": m, "revenue": round(v)} for m, v in monthly],
-            "note": "Straight-line trend only; it ignores seasons. A low fit_r2 means a weak guess."}
+    return with_note({
+        "month": month, "typical_day_revenue": round(engine.summarize(values)["median"]),
+        "unusual_days": [{"date": series[i][0], "revenue": round(series[i][1])}
+                         for i, _ in engine.find_outliers(values, 3.5)]})

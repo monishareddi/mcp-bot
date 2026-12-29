@@ -5,7 +5,7 @@ import os
 import sys
 import urllib.request
 
-from . import demo, engine, llm, seed
+from . import config, db, demo, engine, llm
 from .agent import Agent
 from .host import Host
 
@@ -34,6 +34,9 @@ async def chat(host, question):
 
 def check():
     print(f"Python {sys.version.split()[0]}\nEngine: {engine.BACKEND}")
+    for name, command in (("olist.db", "ml.load_data"), ("predictions.db", "ml.score")):
+        ready = (config.DATA / name).exists()
+        print(f"{name}: {'ready' if ready else f'missing. Run: python -m {command}'}")
     model = llm.make()
     print(f"Model: {model.label}")
     if isinstance(model, llm.Ollama):
@@ -77,19 +80,17 @@ async def run_with_tools(host, options):
 def main():
     parser = argparse.ArgumentParser(prog="python -m assistant")
     parser.add_argument("command", nargs="?", default="chat",
-                        choices=["chat", "ask", "demo", "tools", "check", "seed", "seed-postgres"])
+                        choices=["chat", "ask", "demo", "tools", "check", "copy-to-postgres"])
     parser.add_argument("question", nargs="*")
     options = parser.parse_args()
     if options.command == "ask" and not options.question:
         parser.error('ask needs a question, such as: ask "How were sales last month?"')
     try:
-        if options.command == "seed":
-            print(f"Created {seed.seed()} demo orders.")
-        elif options.command == "seed-postgres":
+        if options.command == "copy-to-postgres":
             if not os.environ.get("DATABASE_URL"):
                 raise llm.LLMError("Set DATABASE_URL in .env first")
-            seed.seed_postgres()
-            print("Created the demo tables in PostgreSQL.")
+            db.copy_to_postgres()
+            print("Copied the Olist tables to PostgreSQL.")
         elif options.command == "check":
             check()
         else:

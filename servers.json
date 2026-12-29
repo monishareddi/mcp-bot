@@ -1,6 +1,5 @@
 {
   "database":  {"module": "assistant.servers.database", "env": ["DATABASE_URL"]},
-  "crm":       {"module": "assistant.servers.crm"},
   "sheets":    {"module": "assistant.servers.sheets", "env": ["GOOGLE_SHEET_ID", "GOOGLE_SERVICE_ACCOUNT_FILE"]},
   "slack":     {"module": "assistant.servers.slack", "env": ["SLACK_BOT_TOKEN"]},
   "analytics": {"module": "assistant.servers.analytics", "env": ["DATABASE_URL"]},

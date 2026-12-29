@@ -23,6 +23,22 @@ FILES = {
 }
 
 
+# One row per item sold. Everything about sales uses this view, so "revenue" always means the same
+# thing: item prices without freight, leaving out cancelled and unavailable orders.
+SALES_VIEW = """
+CREATE VIEW sales AS
+SELECT i.order_id, substr(o.order_purchase_timestamp, 1, 10) AS order_date,
+       substr(o.order_purchase_timestamp, 1, 7) AS month, p.category,
+       c.customer_state, s.seller_state, i.price AS revenue, i.freight_value AS freight
+FROM order_items i
+JOIN orders o ON o.order_id = i.order_id
+JOIN products p ON p.product_id = i.product_id
+JOIN customers c ON c.customer_id = o.customer_id
+JOIN sellers s ON s.seller_id = i.seller_id
+WHERE o.order_status NOT IN ('canceled', 'unavailable')
+"""
+
+
 def read_csvs(folder):
     missing = [name for name in FILES.values() if not (folder / name).exists()]
     if missing:
@@ -64,6 +80,7 @@ def save(tables, db_file):
                               ("order_items", "order_id"), ("customers", "customer_id"),
                               ("products", "product_id"), ("sellers", "seller_id")]:
             connection.execute(f"CREATE INDEX idx_{table}_{column} ON {table}({column})")
+        connection.execute(SALES_VIEW)
         connection.commit()
     finally:
         connection.close()
