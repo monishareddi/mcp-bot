@@ -1,0 +1,43 @@
+from typing import Any
+
+from mcp.server import MCPServer
+
+from .. import db
+from .common import READ, friendly
+
+mcp = MCPServer("database", log_level="WARNING")
+
+
+def table_names():
+    sql = ("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY 1"
+           if db.is_postgres() else "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY 1")
+    return [row[0] for row in db.query(sql)[1]]
+
+
+@mcp.tool(annotations=READ)
+@friendly
+def list_tables() -> dict[str, Any]:
+    """List the tables in the sales database."""
+    return {"database": "PostgreSQL" if db.is_postgres() else "SQLite", "tables": table_names()}
+
+
+@mcp.tool(annotations=READ)
+@friendly
+def describe_table(table: str) -> dict[str, Any]:
+    """Show a table's columns and three sample rows."""
+    if table not in table_names():
+        raise ValueError(f"No table called {table}. Tables: {', '.join(table_names())}")
+    columns, rows = db.query(f'SELECT * FROM "{table}" LIMIT 3')
+    return {"table": table, "columns": columns, "sample": rows}
+
+
+@mcp.tool(annotations=READ)
+@friendly
+def run_query(sql: str) -> dict[str, Any]:
+    """Run one read-only SQL SELECT. Returns at most 100 rows."""
+    columns, rows = db.query(sql, limit=101)
+    return {"columns": columns, "rows": rows[:100], "more_rows_exist": len(rows) > 100}
+
+
+if __name__ == "__main__":
+    mcp.run()

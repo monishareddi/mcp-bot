@@ -1,0 +1,7 @@
+# C++ engine build and tests
+pybind11>=3.0
+setuptools>=77
+pytest>=8
+# Only needed for the real PostgreSQL / Google Sheets connections
+psycopg[binary]>=3.2
+gspread>=6.1

@@ -1,0 +1,90 @@
+{
+  "trees": {
+    "days": 408,
+    "low": 41,
+    "high": 176,
+    "late": 145
+  },
+  "validation": {
+    "orders": 12845,
+    "route_baseline": {
+      "mae_days": 4.6,
+      "average_error_days": 0.68,
+      "within_3_days_percent": 39.0
+    },
+    "linear_regression": {
+      "mae_days": 5.11,
+      "average_error_days": 2.29,
+      "within_3_days_percent": 39.0
+    },
+    "lightgbm": {
+      "mae_days": 3.89,
+      "average_error_days": -0.12,
+      "within_3_days_percent": 54.0
+    },
+    "error_cut_percent": 15.4,
+    "error_cut_95_percent_range": [
+      13.2,
+      17.6
+    ],
+    "range_holds_percent": 80.0,
+    "range_width_days": 11.7,
+    "late_percent": 4.0,
+    "late_rule": {
+      "average_precision": 0.087,
+      "roc_auc": 0.741,
+      "late_orders_found_in_riskiest_10_percent": 25.7
+    },
+    "late_model": {
+      "average_precision": 0.168,
+      "roc_auc": 0.806,
+      "late_orders_found_in_riskiest_10_percent": 40.9
+    }
+  },
+  "test": {
+    "orders": 12507,
+    "route_baseline": {
+      "mae_days": 4.43,
+      "average_error_days": 2.6,
+      "within_3_days_percent": 37.2
+    },
+    "linear_regression": {
+      "mae_days": 3.64,
+      "average_error_days": 1.84,
+      "within_3_days_percent": 52.9
+    },
+    "lightgbm": {
+      "mae_days": 2.89,
+      "average_error_days": 0.18,
+      "within_3_days_percent": 65.5
+    },
+    "error_cut_percent": 34.8,
+    "error_cut_95_percent_range": [
+      32.4,
+      37.4
+    ],
+    "range_holds_percent": 85.8,
+    "range_width_days": 8.8,
+    "late_percent": 4.8,
+    "late_rule": {
+      "average_precision": 0.135,
+      "roc_auc": 0.734,
+      "late_orders_found_in_riskiest_10_percent": 32.8
+    },
+    "late_model": {
+      "average_precision": 0.091,
+      "roc_auc": 0.682,
+      "late_orders_found_in_riskiest_10_percent": 22.6
+    }
+  },
+  "top_features": [
+    "route_recent_days",
+    "promised_days",
+    "distance_km",
+    "same_state",
+    "seller_past_handling_days",
+    "month",
+    "state_recent_days",
+    "weekday"
+  ]
+}

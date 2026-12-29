@@ -1,0 +1,67 @@
+{
+  "train": {
+    "orders": 70851,
+    "late_percent": 7.6,
+    "median_days": 11.3,
+    "first_day": "2017-01-05",
+    "last_day": "2018-04-30"
+  },
+  "validation": {
+    "orders": 12845,
+    "late_percent": 4.0,
+    "median_days": 8.4,
+    "first_day": "2018-05-01",
+    "last_day": "2018-06-30",
+    "baselines": {
+      "olist_promise": {
+        "mae_days": 15.53,
+        "average_error_days": 14.82,
+        "within_3_days_percent": 5.1
+      },
+      "olist_promise_without_padding": {
+        "mae_days": 7.9,
+        "average_error_days": 2.79,
+        "within_3_days_percent": 26.1
+      },
+      "overall_median": {
+        "mae_days": 5.56,
+        "average_error_days": 0.92,
+        "within_3_days_percent": 28.9
+      },
+      "route_median": {
+        "mae_days": 4.6,
+        "average_error_days": 0.68,
+        "within_3_days_percent": 39.0
+      }
+    }
+  },
+  "test": {
+    "orders": 12507,
+    "late_percent": 4.8,
+    "median_days": 7.2,
+    "first_day": "2018-07-01",
+    "last_day": "2018-08-29",
+    "baselines": {
+      "olist_promise": {
+        "mae_days": 9.72,
+        "average_error_days": 9.07,
+        "within_3_days_percent": 16.1
+      },
+      "olist_promise_without_padding": {
+        "mae_days": 6.73,
+        "average_error_days": -2.97,
+        "within_3_days_percent": 26.9
+      },
+      "overall_median": {
+        "mae_days": 5.0,
+        "average_error_days": 2.97,
+        "within_3_days_percent": 28.0
+      },
+      "route_median": {
+        "mae_days": 4.43,
+        "average_error_days": 2.6,
+        "within_3_days_percent": 37.2
+      }
+    }
+  }
+}
