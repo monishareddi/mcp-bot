@@ -8,13 +8,15 @@ import asyncio
 import json
 import math
 import time
+from pathlib import Path
 
 from assistant import config, llm
 from assistant.agent import Agent
 from assistant.host import Host
 
 from .grade import is_right
-from .make_questions import QUESTIONS
+
+QUESTIONS = Path(__file__).with_name("questions.json")
 
 
 def likely_range(right, total):
@@ -67,6 +69,7 @@ async def run(name, model, path, questions):
         answers = [a for a in saved["answers"] if same.get(a["id"]) == a["question"]]
     done = {a["id"] for a in answers}
     problem = None
+    print("Starting the servers. This can take a minute...", flush=True)
     async with Host() as host:
         if host.failed:
             raise SystemExit(f"These servers didn't start: {host.failed}")

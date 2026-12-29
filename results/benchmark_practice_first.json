@@ -1,0 +1,241 @@
+{
+ "model": "Ollama, qwen3:8b",
+ "set": "practice",
+ "right": 14,
+ "asked": 20,
+ "score_percent": 70,
+ "likely_range_percent": [
+  48,
+  85
+ ],
+ "average_seconds": 12,
+ "by_type": {
+  "summary": "4 of 4",
+  "breakdown": "4 of 4",
+  "compare": "1 of 3",
+  "unusual days": "1 of 1",
+  "sql": "0 of 4",
+  "delivery": "2 of 2",
+  "no answer": "2 of 2"
+ },
+ "answers": [
+  {
+   "id": 1,
+   "type": "summary",
+   "question": "What was the revenue in July 2018?",
+   "right": true,
+   "answer": "The revenue in July 2018 was R$878,044.",
+   "tools": [
+    "analytics__sales_summary: done"
+   ],
+   "seconds": 190
+  },
+  {
+   "id": 2,
+   "type": "summary",
+   "question": "How many orders were there in May 2018?",
+   "right": true,
+   "answer": "There were 6,833 orders in May 2018.",
+   "tools": [
+    "analytics__sales_summary: done"
+   ],
+   "seconds": 2
+  },
+  {
+   "id": 3,
+   "type": "summary",
+   "question": "What was the average order value in March 2018?",
+   "right": true,
+   "answer": "The average order value in March 2018 was R$136.87.",
+   "tools": [
+    "analytics__sales_summary: done"
+   ],
+   "seconds": 2
+  },
+  {
+   "id": 4,
+   "type": "summary",
+   "question": "How much did we sell last month?",
+   "right": true,
+   "answer": "Last month (July 2018), we sold R$878,044 in revenue, with 6,233 orders. The average order value was R$140.87, and the median order was R$86.0. The largest single order was R$7,160.0.",
+   "tools": [
+    "analytics__sales_summary: done"
+   ],
+   "seconds": 3
+  },
+  {
+   "id": 5,
+   "type": "breakdown",
+   "question": "Which product category had the highest revenue in July 2018?",
+   "right": true,
+   "answer": "The product category with the highest revenue in July 2018 was **health_beauty**, with a revenue of R$105,518.",
+   "tools": [
+    "analytics__sales_breakdown: done"
+   ],
+   "seconds": 2
+  },
+  {
+   "id": 6,
+   "type": "breakdown",
+   "question": "Which customer state brought in the most revenue in April 2018?",
+   "right": true,
+   "answer": "The customer state that brought in the most revenue in April 2018 was **SP (São Paulo)** with a revenue of R$396,602.",
+   "tools": [
+    "analytics__sales_breakdown: done"
+   ],
+   "seconds": 2
+  },
+  {
+   "id": 7,
+   "type": "breakdown",
+   "question": "What were the top 3 product categories by revenue in December 2017?",
+   "right": true,
+   "answer": "The top 3 product categories by revenue in December 2017 were:\n\n1. **Watches & Gifts** with R$71,612 in revenue.\n2. **Health & Beauty** with R$61,265 in revenue.\n3. **Sports & Leisure** with R$59,548 in revenue.",
+   "tools": [
+    "analytics__sales_breakdown: done"
+   ],
+   "seconds": 3
+  },
+  {
+   "id": 8,
+   "type": "breakdown",
+   "question": "What percent of July 2018 revenue came from customers in Sao Paulo (SP)?",
+   "right": true,
+   "answer": "In July 2018, 37.0% of the revenue came from customers in São Paulo (SP).",
+   "tools": [
+    "analytics__sales_breakdown: done"
+   ],
+   "seconds": 2
+  },
+  {
+   "id": 9,
+   "type": "compare",
+   "question": "By what percent did revenue change from June 2018 to July 2018?",
+   "right": true,
+   "answer": "The revenue increased by **1.7%** from June 2018 to July 2018.",
+   "tools": [
+    "analytics__compare_with_previous_month: done"
+   ],
+   "seconds": 2
+  },
+  {
+   "id": 10,
+   "type": "compare",
+   "question": "Which product category's revenue fell the most from June 2018 to July 2018?",
+   "right": false,
+   "answer": "The product category that saw the biggest fall in revenue from June 2018 to July 2018 is **garden_tools**, with a revenue drop of 52.4%.",
+   "tools": [
+    "analytics__compare_with_previous_month: done"
+   ],
+   "seconds": 3
+  },
+  {
+   "id": 11,
+   "type": "compare",
+   "question": "Did revenue rise or fall from November 2017 to December 2017, and by what percent?",
+   "right": false,
+   "answer": "From November 2017 to December 2017, revenue rose by 52.1%. The biggest contributors to this increase were categories like \"bed_bath_table,\" \"health_beauty,\" and \"furniture_decor,\" which saw significant growth.",
+   "tools": [
+    "analytics__compare_with_previous_month: done"
+   ],
+   "seconds": 3
+  },
+  {
+   "id": 12,
+   "type": "unusual days",
+   "question": "Which day in November 2017 had unusually high revenue?",
+   "right": true,
+   "answer": "In November 2017, the days with unusually high revenue were:\n- November 24: R$152,654\n- November 25: R$60,923\n\nThese days had significantly higher revenue compared to the typical day in that month.",
+   "tools": [
+    "analytics__find_unusual_days: done"
+   ],
+   "seconds": 3
+  },
+  {
+   "id": 13,
+   "type": "sql",
+   "question": "What was the total revenue in the whole of 2017?",
+   "right": false,
+   "answer": "The total revenue in December 2017 was R$ 742,184. The sales report has been created and is available at `/tmp/mcp-bot/reports/sales-report-2017-12.html`.",
+   "tools": [
+    "analytics__sales_summary: failed",
+    "analytics__sales_summary: done",
+    "analytics__sales_summary: done",
+    "analytics__compare_with_previous_month: done",
+    "analytics__sales_breakdown: done",
+    "analytics__sales_breakdown: done",
+    "reports__create_sales_report: done"
+   ],
+   "seconds": 14
+  },
+  {
+   "id": 14,
+   "type": "sql",
+   "question": "How many orders came from customers in Rio de Janeiro (RJ) in July 2018?",
+   "right": false,
+   "answer": "The number of orders from customers in Rio de Janeiro (RJ) in July 2018 is not directly provided in the summary. To get this specific number, I need to run a more detailed query. Let me do that now.",
+   "tools": [
+    "analytics__sales_summary: done"
+   ],
+   "seconds": 3
+  },
+  {
+   "id": 15,
+   "type": "sql",
+   "question": "How many sellers are in the database?",
+   "right": false,
+   "answer": "The `sales` table does not include seller information, so I cannot determine the number of sellers directly from it. Would you like me to check another table or provide more details?",
+   "tools": [],
+   "seconds": 1
+  },
+  {
+   "id": 16,
+   "type": "sql",
+   "question": "How many orders have the status canceled?",
+   "right": false,
+   "answer": "The `sales` table does not include order status information. To find the number of canceled orders, we would need to query a different table that includes order status details. Let me check the available tables to see if such information is available.",
+   "tools": [],
+   "seconds": 1
+  },
+  {
+   "id": 17,
+   "type": "delivery",
+   "question": "How many days is order 0006ec9db01a64e59a68b2c340bf65a7 predicted to take to arrive?",
+   "right": true,
+   "answer": "The order 0006ec9db01a64e59a68b2c340bf65a7 is predicted to take **14.3 days** to arrive, with a likely range of **7.1 to 22.0 days**. It actually took **6.3 days**, and it was not late.",
+   "tools": [
+    "predictions__predict_delivery: done"
+   ],
+   "seconds": 4
+  },
+  {
+   "id": 18,
+   "type": "delivery",
+   "question": "On average, how many days is the delivery model off by?",
+   "right": true,
+   "answer": "The delivery model's average miss in days is 2.89 days for the LightGBM model, which is the most accurate among the models tested. This means, on average, the model's prediction is off by about 2.89 days. The model's performance is better than simpler methods, such as the route baseline and linear regression.",
+   "tools": [
+    "predictions__model_performance: done"
+   ],
+   "seconds": 3
+  },
+  {
+   "id": 19,
+   "type": "no answer",
+   "question": "What was the revenue in March 2020?",
+   "right": true,
+   "answer": "The data provided covers September 2016 to August 2018, so there is no information available for March 2020.",
+   "tools": [],
+   "seconds": 1
+  },
+  {
+   "id": 20,
+   "type": "no answer",
+   "question": "What was our profit margin in July 2018?",
+   "right": true,
+   "answer": "Profit margin is calculated as (Revenue - Cost) / Revenue. However, the provided data only includes revenue and does not include cost information. Therefore, I cannot calculate the profit margin.",
+   "tools": [],
+   "seconds": 1
+  }
+ ]
+}

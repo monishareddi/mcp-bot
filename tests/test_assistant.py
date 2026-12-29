@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 
 from assistant import analysis, config, db, demo, engine, llm
-from assistant.agent import Agent
+from assistant.agent import UNFINISHED, Agent
 from assistant.host import Host
 from assistant.servers import analytics, reports, sheets, slack
 from ml import load_data
@@ -121,6 +121,20 @@ def test_figures_match_plain_sql():
     assert [d["date"] for d in analysis.unusual_days("last_month")["unusual_days"]] == ["2018-07-15"]
 
 
+def test_whole_year_and_orders_per_group():
+    count, total = db.query("SELECT COUNT(DISTINCT order_id), SUM(revenue) FROM sales")[1][0]
+    year = analysis.summary("2018")
+    assert (year["orders"], year["revenue"]) == (count, round(total)) and "not a full year" in year["note"]
+    rows = analysis.breakdown("2018-07", "customer_state")["rows"]
+    for row in rows:
+        assert row["orders"] == db.query("SELECT COUNT(DISTINCT order_id) FROM sales WHERE month = '2018-07' "
+                                         "AND customer_state = ?", (row["name"],))[1][0][0]
+    with pytest.raises(ValueError):
+        analysis.compare("2018", "category")
+    with pytest.raises(Exception, match="month like"):
+        reports.create_sales_report(["x"], "2018")
+
+
 def test_incomplete_month_has_a_warning():
     connection = sqlite3.connect(config.DB_FILE)
     connection.execute("UPDATE orders SET order_purchase_timestamp = '2018-08-02' WHERE order_id = 'o1'")
@@ -131,9 +145,15 @@ def test_incomplete_month_has_a_warning():
     assert "note" not in analysis.summary("2018-07")
 
 
-def test_falls_and_rises_do_not_overlap():
-    result = analytics.compare_with_previous_month("category")
-    names = [[r["name"] for r in result[k]] for k in ("biggest_falls", "biggest_rises")]
+def test_compare_months():
+    result = analytics.compare_months("2018-06", "2018-07")
+    assert result == analytics.compare_months("2018-07", "2018-06")  # the order doesn't matter
+    before, after = (analysis.summary(m)["revenue"] for m in ("2018-06", "2018-07"))
+    assert (result["earlier_revenue"], result["later_revenue"]) == (before, after)
+    assert result["total_revenue"].startswith("rose by") and after > before
+    with pytest.raises(Exception, match="two different"):
+        analytics.compare_months("2018-06", "2018-06")
+    names = [[r["name"] for r in result[k]] for k in ("fell_the_most_first", "rose_the_most_first")]
     assert not set(names[0]) & set(names[1]) and names[1][0] == "toys"
 
 
@@ -176,7 +196,7 @@ def test_report_is_escaped_and_shows_its_sql():
     path = reports.create_sales_report(["<script>alert(1)</script>"])["report"]
     page = open(path, encoding="utf-8").read()
     assert "<script>" not in page and "&lt;script&gt;" in page and "<td><b></td>" not in page
-    assert "FROM sales WHERE month = &#x27;2018-07&#x27;" in page
+    assert "FROM sales WHERE month LIKE &#x27;2018-07%&#x27;" in page
     assert reports.money(1234567.4) == "R$ 1,234,567"
 
 
@@ -256,6 +276,17 @@ def test_chat_with_ollama(monkeypatch, workspace):
     assert [entry["status"] for entry in log] == [
         "done", "unknown tool", "repeated", "failed", "done", "declined"]
     assert log[0]["question"] == "Report please" and '"revenue"' in log[0]["result"]
+
+
+def test_unfinished_answer_gets_one_nudge(monkeypatch):
+    query = ("database__run_query", {"sql": "SELECT COUNT(*) FROM sellers"})
+    replies = [ollama_reply("I need to run a query. Let me do that now."), ollama_reply("", query),
+               ollama_reply("There are 2. Let me check more.")]
+    with FakeServer(replies) as fake:
+        monkeypatch.setenv("OLLAMA_URL", fake.url)
+        answer = with_host(lambda host: Agent(host, llm.Ollama()).ask("How many sellers?"))
+    assert answer.startswith("There are 2") and len(fake.requests) == 3
+    assert not UNFINISHED.search("Let me know if you need more.")
 
 
 def test_failed_turn_is_forgotten(monkeypatch):

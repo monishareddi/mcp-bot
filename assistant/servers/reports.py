@@ -44,18 +44,19 @@ def create_sales_report(insights: list[str], period: str = "last_month") -> dict
     insights = [i.strip() for i in insights if i.strip()]
     if not insights:
         raise ValueError("Pass at least one insight")
+    period = analysis.parse_period(period)
     summary = analysis.summary(period)
     categories = analysis.compare(period, "category")
     states = analysis.compare(period, "customer_state")
     unusual = analysis.unusual_days(period)
-    month = summary["month"]
+    month = summary["period"]
     tiles = "".join(f"<div><span class=muted>{name}</span><b>{value}</b></div>" for name, value in [
         ("Revenue", money(summary["revenue"])), ("Orders", f"{summary['orders']:,}"),
         ("Average order", money(summary["average_order"])),
         (f"Change from {categories['previous_month']}", percent(categories["change_percent"]))])
     days = "".join(f"<li>{d['date']}: {money(d['revenue'])}</li>" for d in unusual["unusual_days"])
     note = f"<p><b>Note:</b> {escape(summary['note'])}</p>" if "note" in summary else ""
-    sql = escape(analysis.SALES_SQL.replace("?", f"'{month}'"))
+    sql = escape(analysis.SALES_SQL.replace("?", f"'{month}%'"))
     page = f"""<!DOCTYPE html><html lang=en><meta charset=utf-8>
 <meta name=viewport content="width=device-width"><title>Sales report {month}</title>
 <style>{STYLE}</style><h1>Sales report: {month}</h1>

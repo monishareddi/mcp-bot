@@ -34,9 +34,19 @@ def describe_table(table: str) -> dict[str, Any]:
 @mcp.tool(annotations=READ)
 @friendly
 def run_query(sql: str) -> dict[str, Any]:
-    """Run one read-only SQL SELECT for questions the other tools can't answer. Returns at most 100 rows.
-    For revenue use: SELECT ... SUM(revenue) FROM sales WHERE month = '2018-07'. Its columns are
-    order_id, order_date, month, category, customer_state, seller_state, revenue, freight."""
+    """Answer any other question about the data with one read-only SQL SELECT. Returns at most 100 rows.
+    Tables:
+    sales (one row per item sold, use it for revenue): order_id, order_date, month, category,
+    customer_state, seller_state, revenue, freight.
+    orders: order_id, customer_id, order_status, order_purchase_timestamp,
+    order_delivered_customer_date, order_estimated_delivery_date.
+    order_items: order_id, product_id, seller_id, price, freight_value.
+    customers: customer_id, customer_unique_id, customer_city, customer_state.
+    sellers: seller_id, seller_city, seller_state.
+    products: product_id, category, product_weight_g.
+    payments: order_id, payment_type, payment_installments, payment_value.
+    reviews: review_id, order_id, review_score.
+    An order can have several rows, so count orders with COUNT(DISTINCT order_id)."""
     columns, rows = db.query(sql, limit=101)
     return {"columns": columns, "rows": rows[:100], "more_rows_exist": len(rows) > 100}
 
